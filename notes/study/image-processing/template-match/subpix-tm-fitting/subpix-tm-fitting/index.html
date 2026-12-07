@@ -1,0 +1,1990 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="baidu-site-verification" content="codeva-rLWafCJGYc" />
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/image/avatar.png">
+  <link rel="icon" href="/image/avatar.png">
+  <link rel="preconnect" href="https://img.zywvvd.com:61213" crossorigin>
+  <link rel="preconnect" href="https://pvuv.zywvvd.com:61213" crossorigin>
+  <link rel="dns-prefetch" href="https://waline.zywvvd.com:61213">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="Yiwei Zhang">
+  <meta name="keywords" content="人工智能, 深度学习, 个人博客, 机器学习">
+  
+    <meta name="description" content="加密内容, 请输入密码查看.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="通过函数拟合实现亚像素模板匹配">
+<meta property="og:url" content="https://www.zywvvd.com/notes/study/image-processing/template-match/subpix-tm-fitting/subpix-tm-fitting/index.html">
+<meta property="og:site_name" content="又见苍岚">
+<meta property="og:description" content="加密内容, 请输入密码查看.">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2023-04-08T03:55:44.000Z">
+<meta property="article:modified_time" content="2026-12-07T08:47:27.607Z">
+<meta property="article:author" content="Yiwei Zhang">
+<meta property="article:tag" content="Image_Processing">
+<meta name="twitter:card" content="summary_large_image">
+  
+  
+  
+  <title>通过函数拟合实现亚像素模板匹配 - 又见苍岚</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/font_1736178_lbnruvf0jn.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+  
+<link rel="stylesheet" href="/css/custom.css">
+<link rel="stylesheet" href="/css/reward.css">
+<link rel="stylesheet" href="/css/APlayer.min.css">
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"www.zywvvd.com","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":90,"cursorChar":"_","loop":false,"scope":["home"]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":null,"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":"Cv0XNeBSBdAPAIuVj3PsyM3R-MdYXbMMI","app_key":"4PU1rNlGrqXWzhfW3dgq98oX","server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null},"gtag":null,"woyaola":null,"cnzz":null},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="又见苍岚" type="application/atom+xml">
+</head>
+
+<script>
+// 页面加载完成后隐藏加载动画
+document.addEventListener("readystatechange", function() {
+    const loader = document.getElementById('Loadanimation');
+    if (loader) {
+        // 停留1秒后开始淡出
+        setTimeout(function() {
+            loader.style.transition = 'opacity 1.2s';
+            loader.style.opacity = '0';
+            // 淡出完成后隐藏
+            setTimeout(() => {
+                loader.style.display = 'none';
+            }, 1000); // 等待淡出动画完成
+        }, 700); // 停留0.8秒
+    }
+});
+</script>
+
+
+
+<body>
+  
+<div id="Loadanimation" style="z-index:999999;">
+<div id="Loadanimation-center">
+   <div id="Loadanimation-center-absolute">
+       <div class="xccx_object" id="xccx_four"></div>
+       <div class="xccx_object" id="xccx_three"></div>
+       <div class="xccx_object" id="xccx_two"></div>
+       <div class="xccx_object" id="xccx_one"></div>
+   </div>
+</div>
+</div>
+
+<link href="/css/loading.css"type="text/css"rel="stylesheet"/>
+
+
+
+
+
+
+<div>
+	<div class='real_mask' style="
+		background-color: rgba(0,0,0,0.4);
+		width: 100%;
+		height: 100%;
+		position: fixed;
+		z-index: -777;
+	"></div>
+	<div id="banner_video_insert">
+	</div>
+	<div id='vvd_banner_img'>
+	</div>
+</div>
+
+
+
+
+
+
+
+
+  <header>
+    
+
+<div class="header-inner" style="height: 80vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <span id="nav-weather" style="display:none;font-size:0.78rem;opacity:.85;margin-right:14px;align-self:center"><a href="https://www.weather.com.cn/" target="_blank" rel="noopener" style="color:rgba(255,255,255,.9);text-decoration:none" aria-label="Weather"><span id="navbar-weather-text"></span></a></span><a class="navbar-brand" href="/">
+      <strong>CangLan</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+		<div >
+		      <a class="nav-link" href="/" target="_self" data-umami-event="Navigation-Homepage">
+
+		        <i class="iconfont icon-home-fill"></i>
+		        <span>首页</span>
+		      </a>
+		</div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-shuji1"></i>
+                <span>文章</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/archives/" target="_self" data-umami-event="Navigation-Archive">
+
+                    <i class="iconfont icon-archive-fill"></i>
+                    <span>归档</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/categories/" target="_self" data-umami-event="Navigation-Category">
+
+                    <i class="iconfont icon-category-fill"></i>
+                    <span>分类</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/tags/" target="_self" data-umami-event="Navigation-Tag">
+
+                    <i class="iconfont icon-tags-fill"></i>
+                    <span>标签</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/shuoshuo/" target="_self" data-umami-event="Navigation-Shuoshuo">
+
+                    <i class="iconfont icon-24gf-bubblesDots4"></i>
+                    <span>说说</span>
+                  </a>
+		</div>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-momo"></i>
+                <span>社交</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/links/" target="_self" data-umami-event="Navigation-Friends">
+
+                    <i class="iconfont icon-link-fill"></i>
+                    <span>友链</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/messagebd/" target="_self" data-umami-event="Navigation-MessageBoard">
+
+                    <i class="iconfont icon-comment"></i>
+                    <span>留言板</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/atom.xml" target="_self" data-umami-event="Navigation-RSS">
+
+                    <i class="iconfont icon-dingyue"></i>
+                    <span>订阅</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/reccomments/" target="_self" data-umami-event="Navigation-Recent-Comments">
+
+                    <i class="iconfont icon-icon-pinglunguanli-pinglunliebiao"></i>
+                    <span>最新评论</span>
+                  </a>
+		</div>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-user-fill"></i>
+                <span>个人</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/about/" target="_self" data-umami-event="Navigation-AboutMe">
+
+                    <i class="iconfont icon-guanyuwomen"></i>
+                    <span>关于</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/playlist/" target="_self" data-umami-event="Navigation-Music">
+
+                    <i class="iconfont icon-music"></i>
+                    <span>歌单</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://files.zywvvd.com:61213" target="_self" data-umami-event="Navigation-Nextcloud">
+
+                    <i class="iconfont icon-xuniyingpan"></i>
+                    <span>云盘</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://git.zywvvd.com:61213/~login" target="_self" data-umami-event="Navigation-OneDev">
+
+                    <i class="iconfont icon-git"></i>
+                    <span>仓库</span>
+                  </a>
+		</div>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-ic_fly"></i>
+                <span>导航</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/site-map/" target="_self" data-umami-event="Navigation-SiteMap">
+
+                    <i class="iconfont icon-lianjie"></i>
+                    <span>链接</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/nodeppt/hexo/snavigation/" target="_self" data-umami-event="Navigation-Search">
+
+                    <i class="iconfont icon-sousuo"></i>
+                    <span>搜索</span>
+                  </a>
+		</div>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-wangzhan"></i>
+                <span>网站</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://umami.zywvvd.com:61213/share/0zx3o21oIpZTZqwC/%E5%8F%88%E8%A7%81%E8%8B%8D%E5%B2%9A" target="_self" data-umami-event="Navigation-Umami">
+
+                    <i class="iconfont icon-tongji2"></i>
+                    <span>访问统计</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/earth_sta/" target="_self" data-umami-event="Navigation-Globe">
+
+                    <i class="iconfont icon-tongjifenxi-xiangmubiaogetongji"></i>
+                    <span>访客足迹</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://status.zywvvd.com:61213/status/show" target="_self" data-umami-event="Navigation-Monitor">
+
+                    <i class="iconfont icon-jiankong"></i>
+                    <span>在线监控</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://grafana.zywvvd.com:61213/panel/" target="_self" data-umami-event="Navigation-Health">
+
+                    <i class="iconfont icon-gongju1"></i>
+                    <span>服务面板</span>
+                  </a>
+		</div>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-chuansong"></i>
+                <span>漫游</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://www.foreverblog.cn/go.html" target="_self" data-umami-event="Navigation-ForeverBolg">
+
+                    <i class="iconfont icon-a-BlackHole"></i>
+                    <span>虫洞</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://www.travellings.cn/go.html" target="_self" data-umami-event="Navigation-DriveTo">
+
+                    <i class="iconfont icon-train1"></i>
+                    <span>开往</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://bf.zzxworld.com/" target="_self" data-umami-event="Navigation-BlogFinder">
+
+                    <i class="iconfont icon-icon-"></i>
+                    <span>BlogFinder</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="https://www.perass.com/" target="_self" data-umami-event="Navigation-Bloghome">
+
+                    <i class="iconfont icon-home-fill"></i>
+                    <span>博客之家</span>
+                  </a>
+		</div>
+                
+              </div>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" target="_self" href="javascript:;" role="button"
+                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="iconfont icon-gongju"></i>
+                <span>工具</span>
+              </a>
+              <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/navigates/calculator" target="_self" data-umami-event="Navigation-Calculator">
+
+                    <i class="iconfont icon-jisuan"></i>
+                    <span>计算器</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/navigates/webgraphviz" target="_self" data-umami-event="Navigation-WebGtaphviz">
+
+                    <i class="iconfont icon-tongyong-huatugongju2"></i>
+                    <span>关系图</span>
+                  </a>
+		</div>
+                
+                  
+                  
+                  
+		<div >
+
+                  <a class="dropdown-item" href="/navigates/formular_reco" target="_self" data-umami-event="Navigation-Formular-Reco">
+
+                    <i class="iconfont icon-a-checkformula"></i>
+                    <span>公式识别</span>
+                  </a>
+		</div>
+                
+              </div>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-shuji1"></i>
+              <span>文章</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/archives/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-archive-fill"></i>
+                    <span>归档</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/categories/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-category-fill"></i>
+                    <span>分类</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/tags/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-tags-fill"></i>
+                    <span>标签</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/shuoshuo/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-24gf-bubblesDots4"></i>
+                    <span>说说</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-momo"></i>
+              <span>社交</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/links/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-link-fill"></i>
+                    <span>友链</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/messagebd/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-comment"></i>
+                    <span>留言板</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/atom.xml" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-dingyue"></i>
+                    <span>订阅</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/reccomments/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-icon-pinglunguanli-pinglunliebiao"></i>
+                    <span>最新评论</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-user-fill"></i>
+              <span>个人</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/about/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-guanyuwomen"></i>
+                    <span>关于</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/playlist/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-music"></i>
+                    <span>歌单</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://files.zywvvd.com:61213" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-xuniyingpan"></i>
+                    <span>云盘</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://git.zywvvd.com:61213/~login" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-git"></i>
+                    <span>仓库</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-ic_fly"></i>
+              <span>导航</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/site-map/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-lianjie"></i>
+                    <span>链接</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/nodeppt/hexo/snavigation/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-sousuo"></i>
+                    <span>搜索</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-wangzhan"></i>
+              <span>网站</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://umami.zywvvd.com:61213/share/0zx3o21oIpZTZqwC/%E5%8F%88%E8%A7%81%E8%8B%8D%E5%B2%9A" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-tongji2"></i>
+                    <span>访问统计</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/earth_sta/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-tongjifenxi-xiangmubiaogetongji"></i>
+                    <span>访客足迹</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://status.zywvvd.com:61213/status/show" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-jiankong"></i>
+                    <span>在线监控</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://grafana.zywvvd.com:61213/panel/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-gongju1"></i>
+                    <span>服务面板</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-chuansong"></i>
+              <span>漫游</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://www.foreverblog.cn/go.html" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-a-BlackHole"></i>
+                    <span>虫洞</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://www.travellings.cn/go.html" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-train1"></i>
+                    <span>开往</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://bf.zzxworld.com/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-icon-"></i>
+                    <span>BlogFinder</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="https://www.perass.com/" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-home-fill"></i>
+                    <span>博客之家</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+          
+          
+          
+          
+            
+            <div class="col-12 mobile-grid-group-header">
+              <i class="iconfont icon-gongju"></i>
+              <span>工具</span>
+            </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/navigates/calculator" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-jisuan"></i>
+                    <span>计算器</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/navigates/webgraphviz" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-tongyong-huatugongju2"></i>
+                    <span>关系图</span>
+                  </div>
+                </a>
+              </div>
+            
+              
+              
+              
+              <div class="col-4 mobile-grid-cell">
+                <a href="/navigates/formular_reco" target="_self">
+                  <div class="mobile-grid-item">
+                    <i class="iconfont icon-a-checkformula"></i>
+                    <span>公式识别</span>
+                  </div>
+                </a>
+              </div>
+            
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('https://img.zywvvd.com:61213/HexoFiles/new/bg-trans.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle">通过函数拟合实现亚像素模板匹配</span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-author" aria-hidden="true"></i>
+        Yiwei Zhang
+      </span>
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2023-04-08 11:55" pubdate>
+          2023年4月8日 中午
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          <!-- compatible with older versions-->
+          3.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          <!-- compatible with older versions-->
+          29 分钟
+        
+      </span>
+    
+
+    
+    
+      
+        <span id="vvdpost_container_page_pvuv" style="display: none">
+          <i class="iconfont icon-eye" aria-hidden="true"></i>
+          <span id="vvdpost_value_page_pv">0</span> 次&nbsp&nbsp
+		  <i class="iconfont icon-users" aria-hidden="true"></i>
+		  <span id="vvdpost_value_page_uv">0</span> 人&nbsp&nbsp
+		  <i class="iconfont icon-comment" aria-hidden="true"></i>
+		  <span id="vvdpost_value_page_cn">0</span> 条
+        </span>
+
+    
+
+      
+    
+  </div>
+
+
+        
+      </div>
+
+      
+        <div class="scroll-down-bar">
+          <i class="iconfont icon-arrowdown"></i>
+        </div>
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+
+	<style>
+		/* 视频背景双层：海报(-999) 垫底, 视频(-888) 盖上; object-fit 免 JS 适配 */
+		#vvd-bg-poster, #video_item {
+			position: fixed;
+			top: 0; left: 0;
+			width: 100%; height: 100%;
+			object-fit: cover;
+		}
+		#vvd-bg-poster { z-index: -999; }
+		#video_item  { z-index: -888; }
+	</style>
+	<script type="text/javascript" src="/vvd_js/jquery.js"></script>
+	<script async src="https://umami.zywvvd.com:61213/script.js" data-website-id="dd4a05c6-dde2-4743-9c3a-a79d6bee0778"></script>
+	
+
+			
+				<script>
+				(function () {
+					'use strict';
+					var PAIR_API   = 'https://pvuv.zywvvd.com:61213/wallpaper-pair';
+					var LOCAL_JSON = '/vvd_js/video_url.json';
+					/* 减动效偏好 / 触屏(移动端) / 窄屏: 不启用视频, 仅保留海报 */
+					var skipVideo = matchMedia('(prefers-reduced-motion: reduce)').matches
+						|| matchMedia('(pointer: coarse)').matches
+						|| innerWidth < 768;
+
+					function pick(list) {
+						return list[Math.floor(Math.random() * list.length)];
+					}
+
+					function applyPoster(url) {
+						var box = document.getElementById('vvd_banner_img');
+						if (!box) return;
+						var poster = document.createElement('img');
+						poster.id = 'vvd-bg-poster';
+						poster.src = url;
+						poster.alt = '';
+						box.innerHTML = '';
+						box.appendChild(poster);
+					}
+
+					function applyVideo(pair) {
+						var box = document.getElementById('banner_video_insert');
+						if (!box) return;
+						var video = document.createElement('video');
+						video.id = 'video_item';
+						video.src = pair[0];
+						video.poster = pair[1];           /* 视频就绪前先显示海报 */
+						video.muted = true;
+						video.loop = true;
+						video.autoplay = true;
+						video.setAttribute('playsinline', '');
+						box.innerHTML = '';
+						box.appendChild(video);
+						var playing = video.play();
+						if (playing && playing.catch) playing.catch(function () {});
+					}
+
+					function apply(pair) {
+						/* 只注入固定层（海报 -999 / 视频 -888）；真 banner 保持透明头图
+						   bg-trans.png 让视频透出——旧方案写 #banner 背景是喂给隐形假 div
+						   的死代码，若落到真 banner 会用不透明壁纸盖住视频 */
+						applyPoster(pair[1]);
+						if (!skipVideo) applyVideo(pair);
+					}
+
+					fetch(PAIR_API)
+						.then(function (r) {
+							if (!r.ok) throw new Error('wallpaper-pair ' + r.status);
+							return r.json();
+						})
+						.then(function (list) { apply(list[0]); })
+						.catch(function () {
+							fetch(LOCAL_JSON)
+								.then(function (r) { return r.json(); })
+								.then(function (list) { apply(pick(list)); })
+								.catch(function () { /* 双源皆失败: 保留主题默认头图 */ });
+						});
+				})();
+				</script>
+			
+
+  </header>
+
+  <main>
+    
+      
+
+
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto" data-pagefind-body>
+          <span data-pagefind-sort="date_sort" style="display:none">1680926144000</span>
+
+            <!-- <h1 id="seo-header">通过函数拟合实现亚像素模板匹配</h1> -->
+
+            
+              <p id="updated-time" class="note note-info" style="">
+                
+                  
+                    <!-- compatible with older versions-->
+                    本文最后更新于：2026年12月7日 下午
+                  
+                
+              </p>
+            
+            
+              
+              <div class="hbe hbe-container" id="hexo-blog-encrypt"
+     data-hbe-format="4"
+     data-wpm="抱歉, 这个密码看着不太对, 请再试试."
+     data-whm="抱歉, 这个密码看着不太对, 请再试试."
+     data-salt="c1ba67a7545154e150b32c62cf313b563e279294fe7cfc186c23d053ff6b800a"
+     data-nonce="8255ae0d3cda6538f2766ef2"
+     data-kdf-iterations="250000"
+     data-auto-save="false">
+  <script id="hbeData" type="hbeData">
+    c6eb9755a1ed142891a0f4e341b614c0d91b8def185179ca541a9d45e593ae3881675d8a9ce4aaea76cb01d358b08172695bfd89b9282d4c55dbd28772b6507e8239e07f11316dae99659a79654786c9cad5912cae79d37ecea16dd70629db3b56bce05da17aa5a1ca0494ae03606e575c7753b060bd86eb94911fb94d5ec4f373074cbe785706a3f1b1df506cbd04a53aacea1653bf786096e97820d7ddede91bd762cf4f2d3e58900844925636d32058ea9b3bd7ff01a925ab6b007db7b54f6aa9d56022329ed6a3b7f83ebca918014940c0a0630c56f5b7aa8db1724cea02809729d1cb09156026034804f6b383d00e4e5dad86756dd55d1e8f8b4f0248cf7773ded76a955a63cfbc74a09d7258680c4a309a0829c59aa086d5accaae8fea999aa3b1b640b4e701543e83cb54d45aaee9610710be6915e8b0b9ad066ba0da45dc07729bfa47cd0f888f20b637253f0db302d8ba055b1c059b3b9978112a1848b5322727da13bbfe296dadb9b416571ff0b5dc734e9182e35252c6a62bbb50e7df5b43cad80f6455fd0380e82f6bd53f2bb5085ff830b56d6d12cc335c8606f90c908c30b20bbbdc819bfc10b6420e8a00b1112b444e1e169f74a934e4f51a11d94de04eb9ad847e5835f2ea581959f78526e48a0936b6c2a6a3784277ceefdf187c3c59cffa4a798499e0d620b5ed025f301e666ec261e6d19d1f07eaa98b55a19be7762363842f3e7fc18f1809302fe853cfba1a747623658a71f5365f069408378e16209117b9c3755471498e0f571a635a8736e604b36201445ff99b6443fa7af745c79db10883c202ab119965979c2f467e650d50f5e4c0b4f2e2bee24a0cf949ebed1c398b1e1ddf089f300d21a8d899ca4a8dab54f9a113cc56522889b2561b17de3ca0faef1d102da3da4dc792daf310b0cdf227e58700bf9115c06a90ab594bda3fb5b8270dd2b03aaf8bd71c82612d43bcedbad268cb360f556aea946b4d59dcfe846ad961eaabecf6572d87f52268f638a4b6bd6f3b56d8acda531eb6a82f8e4f15af7c35e2d0321bc189ab850c6d8b9ddd6dfae6c84072e1f6c385d852f3ac8f8d8da9d09976258e182abad7b5fbfe4ef63044bce8c1dc8abcb6e4b0a261933bbe2ab979290b1da564f501a0dcbd4e04b2af34732909760c71879d3f836b1cc9225f269359d3aed28a77abc719eeb02852450a6e30c769bda0c5349d41801856b542b9647c77f031f108997921a9ffaac25b5ba4dee5af759a979a22afbf0d4cbd03fb19cff7a5ee7ec20d40d80b1555bbdfe65a3b2b6d27f7282bbbbe4face09e69860f9782d36c4a0c440dfe59762c8a67bacab47598bcc5dcd63d8561ae844df813340718b23f8e056613d8b34cacaf92caef1e6b46da23aa0870cebae299147d3f981ddbf941d5c7bbe5266063548f28c5ff5c26c350aa7238cda2074cb93e9d4aa7baa276a4cc9977507773253bb8666e8094b1dd97f5268e617de1fd36dd44f28ef395be5733b78ea15172aec71339402ef3dcf3936db18b1f9e5f20b7415b7b2a31fee7344f4d43e2d465841cab9d23e6e3a08a92e8f0befc8dfb95b857075d6d82b9be3f8faacb92687ad08873ff308b89f317e81d0762ac0684a4401e67f0db8d2c6f59a5cddf68c461038f11a442003a04063c6513dd70739cb382d8bb32e301e16321f90d58dcd83b0d7d6a4012b3d455ef6ef4092f96e30cd3eaccdd9903a0bea71e584ac2dcdf17c595b5c28218602ab678137b323cb5411f071732cc83b75c50dfdc6a1c2f93842a303e25b0fad11903a92c06efad32a53399066aad96f212757d409336883924c208c7948cc3a7fce4c45825e8752261d1888c24dd6e5dc3d1c744e43073d12e684e8b3b8645491ce66fd8bd2f0ff648acc2b3016f53b1d535825c481582d058d5c9656321bb9b62e54d4ba0aebd47af2a664b201c765ae4572c549003cb63d50891120f595b5777fd5e47ca5547c88f399b6bbbb482a7a36a2ebdcc4e2f64c1b6c87a274043c57fd89ca18601237765ed5adcf94737baf1ab991aac6b571f13474abe9882daa7c7866e00267d44bad8592f5a7222155074903216cc9253c12577f6efebc6f6aa5bc387dc02d24b3efde44532bcdc0dad631af8e56e260327926f9b56697e9aeed8bd86bdaa55ff86d89a7baf1ab542ba2b772258b89d9325d4fa5d2c9ec2917146e042cfc132ed1c33700c616f14c073eadfd9be5485b6b763f834717e9366b4bac122424a41564ef2e0381bff26c79f08dbe9a1f07576df073aac52b90fe0a704e4e61c49f36d2e85c1d3483c9e412e5706b4924552173bff49937fe35403c31a482d92a9c079cc54dcfa447a243b38a16c4e2bd516226189487138c52f3051d46c7d697c0e8323eb6f0bd42377e8e4ae80b9c9a85c277778fb2f391dc7e9e216bc36d35245e4f8949fc33545150e67c5ade3b4b7c56abea23ab8462522636618692520f92d18eadb84cea4ed22d76ad4cd9f8a3ee8366f08e7e20d3ffa7f424780b368d320a7133afff4ad345b1b009aac67c2e1f1569971aeaba27877af84bf3a3359848ffa9e5b1bbb744f5df9877d104a5c0620907a49d28b6fa74834397bcb972eeb4fdeb6e16f1c43c4f0e31a10c8dc0f9ce32b3e50fd209eaaaf69f343b3ed3e499f87479eb6f07d3b924a37a3c9f501ff88ec830d8089ca86fa6d2a55db31a1ed0e76caaa479f9df46461c12e689723d87879705f173d792cc08d76722ba2296af992682fd422fc1986abe2d0bcbad46f3fb0bf49da58abba7c8ef35f7587d85ee07857979774651e4f84a7753d64a1de5f1fe785f96121816da042094798d47fefdec5964569ad592543e06f7bddfea39aa53256af1da3cc8e3f22ce79943fbd893afdb3e39614a6b6f2f50b29eda5fe05601d4b6d06e712db0309c077d2cc639412b185353fb2a742bd486df384055adf24bab30d200cd45a837c0e1aeef772e28977e0e07b6a5e900587d1ff683adf1af71c03f0d10133f0c98a2e862bb8eb43a254f0a09fd1da37f75088f016ec805a1293c88ada3fdbeb5f4fbbeffa1ca7313cedae7995893e4bc1f6f1dba9403e850973fd17a55baced78c8b38f411404f3cfad806c5c643f4136cf413708271379f74657156feabb020396416fd01c41b68f9020892aaa6e0b4186f19c0014e83666a4db25c0c18645a98cf46b1666f04fd09bebc604cc73504454750e28ed3816397983f93d8ccba74f2410169862623f4c042da066cd1e12c1f327c08fa2e0c4825aadc3a62b70a082866630ca1a812b23897d0b929142938658f1eee6e645de598f8a358b39938f069b8abda4d3604474d4b38937c4f1156d3113bb29998b613ecf6d4294bd18e0c0cd597be796a0121f51cfd706d4e8a5bfe9f1e815efcc6c1528bcd325ab5b312ba6073c47639270e20659c0862b85357395db03caace95b621f8d11ff7e984f972abc60b38149545b8d2d8af5b3468700fba4595d9dfcaa546a4764d0bae8a378d393b11fd0e62b399d7c8b715b0fa70da3ba3800dd4ec5fd116dec2246e2f8303608086860fce64dad6f27f6d730933454e231752a456e039c905fd2867704bc95538ba8a2bd6855663bc1716a2d771cdeeb68a8fbb22c00fb23968abf359c5245134c7bbb686cbb82c6ce04f2856103bfc3e313bfcf25a48371b81162ad96028c272463ea71c4158812a2e36208db1df61a15efe88eb4a57ff3777e9355f2cf8a6681dfed2bd0753251e61dcd136e1e7d0081a562a7b3443914e6e9b725547c75f4afc5dfca9d57ea16bbee0479b6a803b89550a9fbe2f92decb3efde9f400dad98fbc05df3013b027337271bff5cb498561699c3cbc52d6a64d09b64a4ed593b814eca5f277b63b20c52ff74a26b388614a1d79bb256e6bdc5b18d24f5b8057f2efbe0ecb6b9781ba29698c0382e356e4f673bc102bc38e680764daa091cc0a5982f471e63add8f9fc7cad562a1d49d238fd9898c92ea6605e4d6c6e17508eb33ae74f87da90ce6e5a9be81bf38273f190a66d68fb2540d8ad894672ff1f2d25f409b950fa3f75a9cb749c42ce48b4ebed25fbd2790d9073000faa6285eda2f169622dc15fd83333e8768b41872a1f489f780a84f3c0411552db2738a2d7071483d1f3d96f0a7bd088f8d5d4acafd98087d4b85b028c987f52830cc9a473c79c31b48498384f2019b0ae3c0de7f18de488db533511b3760cd0e741c00d04ca227b735e84424b4bd6b9593d0a369ec2fcf06388e92fa43566a841274d7f78b797a8a82def95ccc1f785024d5f9506f0cd54d9dc97733467185b63552a1e6beaa98b04b9d3dd7d7e10a478b437b70c85c5a9f8fc6113880eaee9e93b95efde36ecac804e18156d3ec2701054c2cdaa98fc15a17533823fbc5491e3920abb7c6ca72739fc24ec1acac0ab1a241d2c058d4fd1b889edab8ac50e223968aaf5c540b5b2ac4d35f621253f98e047e268f8a76061a61c8d997f7561b647c532153dea7bc4365214cbdd26b1b66b8b669a3be54274b383733f6b10f2bdf02bdb93c954391b41dc565e176b306c6cf2e3ac6995ee6faf6f0c5c4ef27cade96b586a53e0abfe105bd7c9660649a26206cb268fa1a0cd1df800113c98e18f3156316c557427f52db6dc62ddd8726b0ddac6fc1ba243c58f1a365e6355e94221786e489c221486e7595ad179ec0d1f8fee7c3519682b7b31b39ea8a7cba82282f379bfadc89f2b0cac05c5ed6b860bde187aab6d618ac77f804679ab50731e1687040b55428acc2fca92afc545ae95118a089a76d957bb9ab62e7e26e1df447ed57074736ba5060b30701ebe08b1f02f80d222986c9c9cf9ded0f9f040a7253ceba6625963699e7cfe83faf89f09eadcb3f999577a71bc8d90a2d7c97348b2a9bdd6c9e258abe1410a46f8915dc87faa76f90a9a37e3e14682104b6344be0040d7e633109dbf010fbbec4b970a9b8e025b61bc339020410bae991857d53ad16020e480081275267fe38c50f9487d05b75a1fc65c0e0e819dab42edf8350106302473f4f205e257c396752419933bb16eca0f51ee2b1e2d0aac03ab0324b58dcd0013f3a8dbda1bcc2055871456ac1316dd536872e47d2b56675ef23877d142175eb3311721b11afc755da3004329545e29683e6efb57e4215065f916dc96bb656d5cf2e611fbbb164a09af1f4075096a561b4f87a3cceed1bf2230d6b0bc2e190c3439c61d3fe0639bf2ee20982f01a8d1ddf3f53f2458f6ceb7a3481f2c4d0fd8cec179ef9adc66df506799515a7a9d76f673dc6457849af9fc3fbec98bcbed269c011654b670ddfaa6fd5d7bf96ef95c54db35b8eb0cd0726d508729beef84bf4ad92f667996a781b2ca0c3b5583eb788690d655325f70baf18b05c274298f031c3c824e512f92d586652792fd39402cd6e6f11c61aec503c7afd52fae67c06f536aabb05e8b7c9bc5e27eb63e0cb38d38041be81865e957bf8eb1936a3013ba825f09d76a114b513cd3dc50dd3183f6850530ba8ff2d12f9c713f9c774ea35de6aff81e957d6d3d121e54e7161b10cfd0f073e55facd68ea4871642351007a32d30e7faa98bb59e86738395bff85b3e3a356399a2208601aadbae1a844158a29ffde4d97b0537ad2bc1231937ca0a418e6ea75f6ee58faf804ca3a95ebe0ebeee86ba70c030f55f592c87f26767b34f1d7e738cd00d18f8147e7720741a33a366b8cb52f5d97097f346747b978c28d58443705386b833be201c2863e2775411895d8d3a946360fccefc857229ffbab89c6603e4a7387e5c2a6970fc2884b7781cd15f15582eee049b914beae49a98dfb41f7363b4028d759442fec0147496f15cc2f7a857b6af5f52ef12ba3b77c0a4bfcfe7d4b35002f3dbf4d091f76fc59d8630b0b2a6d9b144f613f61156c215c7bf4d0adb5083186a330487e2cd5d395087e410fe3f1ae1e1ae90aed4e44b0bd5113300e7ae3c6c633240b163b5ec853e47cca3c6bb2536e4ef694326b50fcac87edb3554edf4d201a334e8fadfe9480e32a79de47a6ec9684945fc259e9aa066c93e3bc61b635b63d78eca21144358df7b3ddc6cb3e5f1e9711ba7b9782a3b181aed3a1be1ab7ccc5ea28bc0783bf8f926e1f3cec9d18cb6efcd093c8195bc994336695388b28d1202e408662612c6eb0341bbbb3f36c20b8e058762dd5a3e0d75200fa2c036df25e71873b8d798dcd3e6e72d3289b80462d9e692505d5562c86086ae5fad04c5bf295961bbd7c6eef4f4213446f9f3b6bcc6c42d1c2c81459a62227cfd72c9ce25137af00c4c8ae2dd24ca18b0a9c220140de4d77a863b7291376276ca9a4c46344cd3646e57b1a780b6f137a07421c022ae5012a412b30e9d0e482cea0199ba2cb3bda273b1baa5e19dbe3ed36bfead641a8bdf6d9fe4e25e54d30bb4079ad744dbd301fac1e400b1cdc44b5372f28583888c0a35459d2ea317d21c54cc76e3d073d69e4992d888331fd4b94507c48f0285fbd402e40d06b3f57c30c06a7d077fe29343f7376bc322cd991a3daa32db93950176ff626ab8f1ae5b2c3850cb23e97fffe9b1f5a259c34dc7270853036d2d5628c423d35c848ae15551d61b6bbc3c2faf59342e11351902326323ac89cbea11d7b84abc0b95efb4e0d4d77d7d83932f5486c1b5a7c765a2ef85f3d84392436c22219c589bb1b63f1945e09d3fb92bc0f5c15cbf98791bf7715acfaa4677aa3f49fa252786dc43e399615b2c6109b38c591796530ac3fba1dfd3694e9b5d963478466d40b0b812618a3667426a6a3f1eb5690650f0617e251fcd51a38efb694b0ce0a7aabf9f4efeae8fb549d5ee2fc05fd324a979a88f6faa5cd24b64d8c20cf46ff200cbe874138d84b6c24c436fe08c652855b423e637d83edb2946ead5e192f934ff20b09dabacf548ac0229803367cf748e9325f057d8045c6f9de641f5749655be5d60adde81f495d3500963783c117cf0758c947982ef70ff845bbf9c1d09140ca37bc8624d24940e95b6cc362af5f17472d81e9b6abaf0d5aba1dd5f344cc6655a8d02d71ddf148ac5f5d8c28035db067e60c7daca5dcf6c51bb4b17b0925b6e5905650c7912a04ba4b5bba6eaeb35756598d57914a7b22d8d4eeaf3029c7fa68eeb4672d09e608aab1defe8a5dce45a29bd776a020ef8a20a0e05c698b460dc044da7d21be7e63b51adfa3f3e32637986b468dd2d637919b226f7f0fa44edbce78b1becd4c5f78e75a5da67bf4b525f56320503228f8cecb6ede36252a5c920434e9828fa04ba162517149764d0b3b246b98060c5e2bd3204942645df064d4f02f13abc31cf5ef203096d0913d70bfb714668e4e6260bac603a73132fb18f5d7ad73972b5ccee36617ef696f9ff5e506db7dd7039e84f803e80ee72f9104a975eace9909de069b6be5868740c0d73544e59e5919652da92bbffcc9ce133e56798706f009d3a9dbd04e6d708de5d1b0fd7588d47eabdbbfc6a575eb6645c0d104b3410673c7adbcb32e4d395d5fdde9d97d22e12b4d3ff1faf773fae810b2bacd7bea2130fb453f8c88c42f51585b3f66f798d614596f8189f2657379bd7947d08136cebfc2ff087522262c71c03c657170a351b652cdef6e178e981471d0688983ade58ab39a55912b9915bc91e3b7ae5bc12d91b34a2150102b33c2916545226cb0efd427e20d03b4eda3c8b6747cef7783c4aed62ecd1d1914d5a3f24c403bf3215f4643f76287b47b948b773649b8a63d67479a18c79927e78a6c141b3b7d0bec53c4e23e631c367fe06b5f2dab2568c36a2fadb92b93acb3ae525ec4afc0167bde0f5c15abc72eb45040d2c9fcce1da74d72e8d4cfe0e352c0985f451b0129d3b0f1aba45c74ef61509a0ee324e19b73e3260b5f32c7a370cf2c051338b427e97622bce52efba99d461f8c7020f13607931bf9326da6d8faf9bed25fa945a4cb6cecc99cc67b9453c7a2c2350d79fd99b9397b653ccfacc99ffda3e89b4c18cfed7271e4160482dc760b056caae97cc237dee59ef900e845287e3c076ca8e1d58904adb0fb82d207cf7bf25019572c545d8a9de6a9abfc908fd6ecb9a84231a017a72c29170478d1e212eb560e58005f7ebb34ccfef2e8fc0b599b62f605a77176d3bbf21e9efaac06ce9fd295085d97d69513431c009c2b9e3fbe9c893250ae7856f5ddb34c1d7b3272fe69c9cc083b3e047d1bf8dc97edab5d3423fbf67bad2e34cb7f393b4f5a5de9116c9864071877c4e175bc87f95f1c2fa0f5430857ddaba555c5246ea6c47758580bfa32f340ff200a455e4e84e5fe6d51da0e25d8f7d3e9af0a393e081d0859be3cffa892767ee211803194f07ebeeb68f34a41eb54c554a66a1188e26ef39c3d00ec3e3cdf5a57c52423d0d086e1cad9567e34b7fd09d86bda8398c36b8350c0aadd20069ef24a18a12df859deb8db1ae455951e3dd3162351231d1b42708ea157f716fecdd25498d8233eca4068935a086fd676a453e9fd976e6492abbce9eb7cc514a93dec2d2d518b350d0f1dcd0eac1f922e0a29dd7c30e7cd9c9af613ef4278340fccddeac24312515a0d96221940bd541ae2e4f9e63d0d07b6cd12c2f25cf6be32244dda81b54e3472b1bcaba3e3eda49fbcd64d67386d268ddac5836cad48096afef729045470fc8004fdcccc7a6a30b60ed3abff784863c15ad2dc19bf01eea374608a31aa55590964e16b95822aa34532fcd8bb5f0fa577f6ad2895acaceba22f82bb0ac60685f605f0103cc5aacedad70ee48dfe16a7e19a135be9eba81f4a33d2270bc467e0bc7e22806b9761f1a6122d489a7e94d47d859cdb3af8be4c729e2953accbc7a63b8b2c9d1f1b35c9161975dbe3178bb30f4d251a4c1b9e274ed7cd374725d7c70ba412fc9818e8d0b294eaffebd98603eb86b92dd52397a1f42baa4077c0c41596bbee9e2eb4cf1045c4c14c7497b18e9bd9b79c7e313bd206919b8c412608d0b5479ecc65297e5095fb852ff925f7d1899a2b746b01ec54f98627ad9186a07cb2d00dc033773cf33b4c65dd0135cfd5a018119362052c1f27170a7fd036c06663f5da4172542b08dc276dc00f0e8ad8fc3c80621a353bafec28bb29f543f89450f847d92a867d3d437e933de04e588b451a730239e0a19aee9a9061aef9f2374b68cb61358ed7f659fc2a4d69c343f4c51a8b5ff074a57dd3f4f107f9e044a843f85b27c2a44c85faa67bad31163b629c2edf44b64c47cf73c765117f67f8f4b603f394d5065cbee6023fda94c669825e8b55a7e129edd1ac580f6173c177eaed8c3ea27a4732f6764e8c7349c63e94cda13cfe99eb006efff03be9f8b282f6f7951a240a70a4d14c4dfbb744fa487a33e31f19c197075dd0e36108d889e72e28dd13a8de0e549fd18837d039d4cc0593d36a1aa63661c693f5fd43931a716bc4544d9987ecde028c949e68a62c9cef79c2f5f54cd3bca818c251dcece988ab9d1c6657dabcac927d7f4ada8cd5498ee8b01775b00616fb91aabfae1f7e73f325f4b2e14323d4c43fae2e95de311f0a2fc057f1f8b2b1017e33201b3a0ca3c1a472df8d32594c7cf1c0f9af4cfca2148cd7816e15cd640b33a797cfd5d404b17f5c02dd9afc06df2c2c72fd8014e7556639357c69eb480533638d9782a9a6eadd6e7f84ff031dfdcd95971f9b6e1663ac0a4de1992a69ddc1c00efaaeeac4d545d1b8d50ec6c17b62cd4589794254e2d0e021cd0d20b3ea5994089d50ea411dab930fd555fff7f9cc148ceff9cf53e548fd4a388dd0f0a6840de68227a127ca702d7fc555c2fd57e91466b6fa7596ce895fea362fb335a19e56d950a39eeba5c5571fd8092948525a57e89aa6b6b71b038a480279551b5e56546662001ce648b3dc05f96a50da41aabf6407cae8bbb872d7661078639f161f32c15c33dd0d63dcdc7604080d6e1d189b880ad7dbafc7b1559c29e70ab9af24822c10496029fdaeff2febe09667a2a036d45e887a83ae7cf1fbedff77df9ed0c36a1d96328325b94e759a569474593b6980eb90d4bd6791a7290dc8137e1f735b01e3eeb24448295d71c2569ee2505d9e1f55898b6d6bb1e0618022cc0d260434c4d4edf2cb242d7d5cb0accc91f202141c327d4ba5c88de33b673ec28366c1421c20ada9a4dca20ae0aa5e9b75e2f75934087d00949de9fe06f6564c6af4fadcdc80185471316f156a2e9059d8d004a965531003618e2e4a4f2d11014293db9824da49c73f4c12eee778a442fd1eae3c2a063cff5e8576185e939777caffe62734a98e7fc04faf52c39069af92d18226faafbfbf9f5867661654b02ba2bb337f8f65253abf51e00367bf12e30c0bec4751d9a642e45af5557a7fcf2a29f603a31ef25dceac8634e3540371919b89cf70a60cbe4a98d6116cef143c53366a37a9d52ad545b44449513e6b1c77766e30af3952e71bb3676da5f27d473a5ba8cdfcdd25184947f864812891bc64814fc524456980d42ae7558c9915482ab26de883a256a2fd54a53906545854952030472ff10235227a7ff5dbacd48d33abed6984d838fc08e31f613f2da6dabb45310550090327d7cfd40eefcbe8268bf5238c3cd14804a300d338cd63f240a497a6d69a2b6675c785469c3fe90c3a405d9a0d33ced8930d815e2a340b38086c1fb8d981deddce1cf2c4d1936c378ecd565056b91f633eab5c89388406be8641ab4868ac9817e07b50059c377c6af21401ec3188b4d0a0d42b514d0850323f098f6d3fe908e6534e28c6cb53a54fa4310c04df790e49f8ca3523912e04774b5846724f5fd891a8ce823b9642a168e7c8947df7f0eb69ed7beec16fa87f6c111b7249150f32869a988be5e4cd744c43476e07d6604f29631ed720a97b571cce2eb2bd3fa31cb255eab889fb36e82692fd28d3f0f5d67c3e8b1c268bcc817a9c9513094422006954b945f34200f476f58161168b86ca0ae1523ac442fa9e372b4a538f1092280d8e3697079f186f0c0bb884ededdc047ab64832daebf75c26ba0a7dd9e21655fc95d66e0b7c4cc5f00754207e0982b57aa562a0ddde5b36386101d409ff332da11575e3f9053f5b70aa5fe1a717813aabf1b3915c3e15f879fa8bdb4d9ffb9b788122b9b2a43a0ac53111e111ed049ca4353190afa60f419f96aeb80e126ed7ee9f61aee61a6af832c934c3ad5c17ac16b10832b7b0ab8c201b265e55ce362df1e0356f4a8e422c4a6347fdb740f2b23249aedaf816402a4c250fc1ebd9e620560620b68026fb06b3b7d0a8541cd1119b3a4654949dc9931faa524db74a7f0ec58056319faaa00ea2f0abc30ef0ab5b0af5e7d65612a4d9a279cd91f8fdca5e937366cd1b52105fa50aca2de02d26ffa365b4c60543bc6db3523ebf349b6a592e85e4646c10d997814c5de2a06cad1c36fcb1e6f121324ca8b389eb6b4d1facb5cb55a2f04d2ea9ce4aa9190117407184dbbdfad6b0a34ea072b7f0135b503ab2c4ab69e721cb6b2af68434c91d7b705d93724241bff29c06bc13e6ac65da7398acb3d80c5bfa4959ae2b2c71da788561af83ea495497cdfd0b6c1068566c7e7b14d29a88ad017dae6c89526581f804d1eba6f09160b8ee672fda4fcf7ee471c06732c9ce11adf15f38e3ad70d03773f5820905603d7a12887c42e00a881b9b30788cb9c94919b7ce6128e701a37e9209462f693bb9cc171dc5b383f0cd722737a5f8ceb83ff5e0a1140f158a59039e57b4f78f92c37a1bf63b36cfe5e9caa40fc1ac66ccfae5a20675ac4c118049268687c2f9cc8bf9e2232db56641f2b46da77f2fbdfe9b12d05362bacd1014c9c052c825c916ae8833c5a4bf84151a186073776c7160fdd25b3bce194d02775edf2e695070c75b81c9a57f808444af5886c0e76eac1f32f96f9710d9f328776c1eed92d99739536e0a10e40a284cae99c47df09680e3711c56b7011aae14482cc077afc8cf9d1fb58886552cd181e23d1292d171f65b4dfc0828c8d82fb444e8cbadc892ca1c1b733b7f2ba01d4bde46272e59a41a4773853cdcd067b91ef7d9c4829f789d2ffa39146e132bfc1a2cbe5915848fd13f2a21ecede462c7f7c8c48d7dfd262ea9a2ae8e9c86ad772c6441bf161d7b6c18a29a66509af4f2cf62d008b4af3bd27750ae1de4f288c1d9ba529411c3bdbc7a12880801e2a2844280aaab040465a0d8971fbc060cf6d9e885ce57a0f50efc4a7b9a55fe1a93e18f7927f922addaf37a0ee21c5d77d3f7470318776456e90cac494338afd35907afc370e04a6609c12ce3407e3d5e35fd78345884e97c1342e89f81d2c8dc28a82ecf5059717d075f9a2527e8b9dbd096ef324d2b2c71b95dd0efc92faa8859dd359ef17da268a1814c35a4056964b80b2ac01e5c24b425875cb4d7bbe5fab35a767f8702565417e8bc0ac8b374491c39de9d309f5d5097f28c3351cd32f9a4ad6107b810f972b315b8cd6c87cc8aa6711083e4f55e6f36fef4003e58bf0c81e9d9cdf0f633031fa6919d32094c2514b6883dd9f52c0f8e5585c2368021f29b66c92bb20570d7a6866af4aee644f1476fc8002fc88fbdf95c0797ddebb47d8f49d18fc67011c12ce131da5fa4f29072bf12abf74953d4c2fd6ebbfc38afcbf763f9f11e9e338461b4fbea33a81489dcba255c05d0b45b67a1eed1e4089c7a5053e499f2573813c79355336fb67e03d7244cc5a3501578fd96f040d08b17a75a8d3547fb99bcbf154bb1b993a43ea83a609ffb39f3568551b8e653ec841754bd123da2a439e15bcbeb11e383a7d0f0ecd911025a1d45f4370e79261e84dd5b139dd03d4b103ed818ee0cf444cf35f8e4a00a0c5cb57e1f4d3f116313e9bcb65d9b6f1c6c56a10eccf0360c0a35c7e2f02c0d76e2f1c7cfefb6bfe4d4a94938a6e80d9c7a058446dd8be945a869f0486dd050cca1249f8158557e22ff1fab87d04d11a7399af4664684109d5e4fca47252ad1519c946c05885126f4c287c2b6d91e355d119e2a0c4242e8a69218bf8f1a8214eaf047c8f882d3f602987b2be335fcae51ab3e7f1b64e91d0dc724c6503116752caa9c831ff79af635c04071a80e477705c919bf59f3c2da4db99e92d9abee2a5034a9939b2a8307e4ec4b4c6f4d010666f9850a871874417622ec716c0d34f90c90dd9f5224af2c39e45948c956dc5da4696601433a1c683315ad68ee6c4ee911626514971b3659b00c6defdf721f592ee9a1204782f19d19e45543d479d93f1d0d0088e7daa3be55a8a8dd769c76ad4dad3e98d3fb8817b35f9cb8d986b9c8536cdcb5af03d1014f853a1e70349a0538dc439fc244371a620be6ceb1f64298564bdde9ebaf719e2a84f9c91eae4b1d921b09ded06d932dd1a1f9e5b9e9bf71a18038fe04f19eae7dc7bab60d46071cdd6493af743b00f6a0166e9b5ace70842ee6240617a64eb9d20c4ff23d0287052014cff2779e116d4b328f1827cdde298d9944e51b530bee4cacc5d0cabc85bad32c4119801fbc914b4b4eeb795a1357410a723e41555a7c6a69647ce98e8ec889ca6c268d040e856219078ef64163985d7223a18b24aa850ce514a3b36d38a9ebc4f899d53bda334a1bbe3c0c2319f055c54c409575410268d3ab13078be6be3dfab466059f08fef66ce818756867adcbe1b4bf6e5577be45a4155749de19c75613dd71893ef6b0772a1b947b76926261ea6074b8edbd4b31265ecf65ae7bd1f8133a7dccf7d59249740778c6af2691a46682a3285319fe33634f0d9f5ed7bc64cbd1e1febd5a75ec9229f6f3b11bd78f0008a9c378f05004b7b621d654215d65b4a1949fd48eadeb9281b2b63644baff9f515a4126dd9e6944982c5c8ee29587fb52051f10d37358da4a946c3d5ef2e92b1a60c29a45a44a6cd36f55e71a3017be7f53691106cf50d1962a64d810988a4febd1570185c99fad9734a4d2713cde336a92dd5360a29e9c1067116f65b0900ec26d4add0979ec16f4605f11389a2f3a9723cd3f75cff553405dddc635e13450643bcd8e3f9b4b8a1750b577a15eeb05b1fc9361c4638fa2a444f6fb14698c7d550e9e8dd4542c3439a2f721b3f736fb74916330dba6b9b0c9e2c585ab95dd8033d8b851f0f88303a21cf08f6dd24513be143f3c3c4b8fbc02e91799f5721ad6b47c3d67ab7e404c53c54970e7630521dc15245f18f2d3c2a5da94f07eb7a49e9ee4adb67a6f1a6b608e43435658d65252d1913fcbe57e2432ab33bb167d36faa4acc8fc3ad25d2a6a6f401dd777a93301212c144a825bb8274a6b4e9af504da56f4fd5cffb49034e80c08e410466994cde46acefd7cf1f87670dabd5e26f8c4d3b7c1891dfabc23158ed023e0279165747bfd9ff0c986220d939549e88ef80e257a6297ac4a06bd87b5fe82bf6a2ffb7465b390649a0cbbfc8b5fc3e2f341c4d47a2004460e9af0a2b1dfeb2f6f545e47e55e96c7a31854cf7031189f28aed151375ada0e643f489bcb21f83c927519f95044a9322bbae38b5f39afbb410ceb2d4875d129845d0d5091a1fdb283f55de40e2cb141bad71fa782220835bfa06c349e2cb0648bd45dd597790cb3e99a8b8257582d851e228eb99759c5daccc9dd7cfa2c42c1b803e1e662ca7f1cdc2452f1a2027ab343ea248fafd1b447a5c1b411155c2655c69270048410d6f45d74cb4e259dfc29c689139367965f27027a397deca5d6b50c3d4d2923b60312f0cb5aedae22b961792c62d0b72bd4fecd160d2c4ae462a97eacd5a01bd606f813b1dcf15f3aa98df50e031815c585bd6f4869dbfbe3887b2bd17ade649ed92e42ee35c33ea092ce4e1de4ae229f5a218b12b4b5b570f2419305886bbe8ef55025e5ab38684e67076ac7670fe933c8e95c23556b9c3f84d6650a2f419dd31793353c6aa96102df47d8f4c57243633cf88fa3379e64767a3eff3b90a6a9f38d6474b9899ff35ab795694a5e48943866b3213c2d47a266939207bf8c2a73b1073d1790709a091eaea779d1d81dacef881962ef5c403ecdc36e307713a7b229498855fd57494c97ce989c36b5e39079cfeb3c4b78ccab48eb3b8fe2cae007a15d41596b8ce5ff3655930633be32897d1a3c639f182ad83c7a3674fcbca6755e8b6cd1b8e6df5afd5b93c18e737a2dfe528c61d3d7e98caabc5a6e3253910d2ffd6f53ec53d58debb5d6057edded437398213546e5a89aab10235dc5b82902f703582ff575038dbcb6323ef779def0cc780f5855d9dfb748fca3eae4a518922ec8756490653f791b2cfcef845a888255f8c4dd409f0e0515013038c04b618a0a59b8353dc23d87e2c5f89f19655c2e8aabd2d7f2dc758ef048a5ee941745c8e13b943fb338de3f405a801ec5db006fb996298afbfa8c4c429a33d36c680467bb87d8fc87c7d79652e3eff50a065ef845162b93dcfb5aa027d3c89570767359ade541515e17a0e06e483c1602c6143c38dd76f1d561356c3ccd6d24844e891d50af676bf10223a6b5f1f9a945785cb7fe252dd486eaaf1986b1cc8cf5fcffedfec3a40b86d5ef45099226c530671e175e6a631960f455df0e82aa69789728d8c6fe21cdaf0fc8d6637d45236d12822747b3882da5f0a4ff5d40c6dfa4e1b19d92acd41b2129cd34e6d14e63cbf64cd3ed803791c6fda0c500cd28487047f63e7a1473028ba18a1f88cfe6c304417e271ff192b49a5277fbc0f070e01e288fe3dbb7675b9a094c74832a114a0d4cee2f58a71172546e2f0fd08c61d0d106dac6128fc3d332e981710c7a434723a85006f74bf7559b56d3611acc98ba145418634ebbe20558df5a4ac106c3a3f7a1589ef342892ecbda3d9e2d5c26319179bd9d9b975c4d56468c0ea58511b1d9b3031957885697e40ae58cd2466452e28bbe5f9cb1e56d83f39ca28831e4f465bb420900607fbdc34d1751a59a7baaba697a7a7a1def4a6d01bcd9fb0d0d849294bd744c4f7d6756bafc078667147c73f8bc38cf8735fb4438986796871e61bafd710fa44c11dc2751e1ea60ee6abff90036c99ebf8fad9cdebfe315107e8c4721bf11836238d89e90735e9b663503d2ea27620c3d16e9733893d3b053cff3da1b6e3abb94660ee78371a57014938538ea62fe2c50fbe071705aca9cf8d1c1dd8eb259e58ea542fb1020aa48f14643fbd9d7243337f5bcac781a9387b4965cf6cac7030752273aa02e7e223a4e5038a0c08858f1bf9ccaf0f736fec0e8ae1d3b89276408a8880cf9fb8c0d35164b539d57003c962ea8cbbdd8998060aa0579467ecec8900712eae695fa666f9d5d42cb040908209c3975bff5b27d64e8969bf9aed7b5b568bbc3acb3db7e26283badf1107ff9f5c78fcd96573850a24b5f284fc89ee6b12bba3890f8bdd83987c6f8edee19f36c42a4cbdac3dfc2477be40efeffb1024f20b8e81dd29b47a2ca58d63cabededc41260aa6c8dd322642da47dcd492f4ac4933eeecfad9b061f285d0ba48deff0014f57b2314f1a5ebdb9d6d46daa794e50d9b05127eae82f9aa92deb6232b8ebacdf774b132c4758f1c231b2fb9d6eafc9658874ef68c7ee0127474a911f11457db6662a596a44148b78bbd0b7c4057f296ff77ef3e36bbda99795884e236740aed72e97dfb903c4bc1ca54b6e450d8e33cbf88cb5a88bf3a4f65fb085c2833c2ef290694e618fbe091f8dfeb65ed835d9a27c7ae9783ee3069a97962d891597b2cc8bc10e51047db6240f124b801316c587c9c88384d8481eced7ec77200841ab2d6c5a5dda9095ae8541ab659f731bda4b960cbf01cec4110d315954a89174d4d30ba930eb4e5f45b1c4c8d8601ffad4ffa7784d32856a108ebaa97a67fa3d71ecb17cc089ef2b2718500f2533357d3eca215fb6ea235fa2e25adaa07fa71044a5a18614f45e736a0e2707e51628d78c91cb9eee81c6a1fa0e3e50dc79d5f22db855ebd2017b6da304e52c68a1d8e720ef8149183d6571c36ada1d5dc48f034c5627969b2d91d61d0c2c485cd154f58b14b69c308c04025ece687bd9414fcf908ba1abc0cb0af7009054b109f7183e46318c99e163e7487416c7b1682b0fc0b9ea3ba5cdbf565846ab845174105c3e2794025c54dec63f34e76c502a251e7d631b5678c48cbfbd6868629dc47c526bc1f0e98f25c91dd7ff429b30889570195ea86fc98adf3f44903b287b355af80e6b51e78d89bf91008efcb96dbb66bb84da7aa1e9559a5bf27d9c9efdc135edacb5eaec6f67ae8d9b3966ebbb6b17c6a01d2bb18346ddaa9f7a29105c5d1614ed78842632fd2de72aa318cbd12ae2d235a71ea56b3f86eb625eb85ed22690f0b44c6395229498c5d1434ee53bf9efc2b68dbfcdbbdc5856184b96aed99c041cea564e031a2d90d72c4a9ccd98d8321debe051275556ed982f9e027ed8517f32af2051814ac3a2077932c287957b972ce473cfb6453a1a89a1f6bb5858bc2612bd29fd6320441d455b5114bb5dfe2b7426b2c464862a9ec95899eb3c86ed60fd7df6ea947fd82ba067c51de97e77f2dadeec646eaa709429bfef7622b26bd4462364e1e390ef5a278d6f6c96ac1ae55392e17d8e2d615a06cd51a38b63bf48e3f4b6625b22232afc2d75e63d8fa8d607ce101f80892537d1dc4fa406f7f5585b3052247f7cfc98f4aea2d2a40ef188d5130ce039d7b95b32b79371606e04d9d0f3e2bcd9761d0139ed64fc89cf64ce7bbbc11d9d29dc5738bee3b023c67f53166313543ab4f43db4ddedc33786f311f2a2d8b9c652c09cff4c6348d14c188edd96956b85074e1dc36a7f063c7e5e622568f157ac6787c58b62dd315f360062b4c1b6cecdb85a87716284393a95e77b0810f8654e3612ec16ed218b45e6c86e4bba032691ea79f9da74e056060296f99021d5d1c210b73709073e8a1718b8eba1b6240a524950097a5e851fe5cb4f4f10ca2dc01bdc35eb6a5b5a2aa75e69d18f56a7331c90bce93f450040ed7b5e849aeda48da347cb145ff3a55a5957a454f39cd367ebef1a4a8ce14d1b7bc052d7c8d7350844f7e32e3adca5d57e7f2eb4a77c3b524675a0a9e82cc235244c98b47877888d1cede495e6af7b9cf8740045baa238d8cf799a5e9ca021dd1b488618c2d2698e65fb05be0c159d223c5481f5f90ba0921f06a4cccdd78fa6858c5aea748f8d0bde4735d9b098138953a151416227daca0459dc5fe41c79e3d2b8a992c725574686924dfd90dc1dc3920c94a112afbd8ef92f616214ebdc466972663478b978092047ea8a7e1137b5544ae4b5f023966deedcc95771084bc30dd6ec3a09d161fe9de9e4005f098cdd01cd09d6bdaaee2dcd9b444907ca6912afd278287ab1208ec38cb019cf684939ded5f40c1c628b6f2b704d1bf57797d2e22a7c4b3abc79375f11869d699b696d693400a7fe169a5af68a8d34d2fec38af5a040bc4796461f08f30296e4b942ad515793e3f5958fb1e08fcdbd1d6c05b17d7752d4ba5009dc7d63037f1412dff1bdba0569b5c9fabbccb75ddd6aff4fa27f61e6b278e7c4ccd74a4a7646e74e5c7ad45f1f23ede10d5dfeda3cc804b7820a18c529a6d66b1a6dc22f1ff3b08abcd9cd9e3aa41a38a4f595cf360d40270eb9ec19a792875ffccb960a08aebe9780234c4836c3616e676be12fd4738aca80f6703a25aad8b384348e64cb3225817b2ea9a51392f4ae6d143f3bef0551daaada3e4baed3a09db3bd498da1124f86404419cc714ce2fbb13ec00ac6014c7ab0fbd13793e5fe50841f4531d208cc3d4f22f7dc1466df413fcdaf3391e1ecfc7fa8d9f1f747399c17844ef500be22d1e9c8b1a609ae48baa8f7474a36cea391521c08595b0810b026d1881c95548e9be3a45ca508a977737a179ffb024be55abad2d6ae7ca348bcc14ba20e4b6dad4873ccefd0153660b1032ccff502bcd4ce1e44116f254e38fbf0200de26fac35c9fa2adb918da6ffa3952fc558d063a3891f6faf58ffec851baf433edaafc9040ee9d6cb9191f45a008feb3167ad82ea6af322cb611d156746f0116c7fc9df4e16b81787262c281d8794abade74cedf7b993e667f04e25f12e9a0b623ad12e9528ec52896006a1862dfd5ebddaa47a3734d2042e20d36f99186592d9e64f0174280d4e7a137edbe8ca26f164b07cf1426990e0581b7264690a3aa309fa9e871899d96121a4f461a85b86fa16c019dd1bf6327c9469a1f39c97280a7c0d9860e11ac349f4709fc857bd0a29d7c8a92f4a6e4fb65ba40de48fa54e2e2bcf330fc95dc4af36c5ed0b844c6804971abbf0f482bbee8a61bb4c57a1f714bc36c5ebaa343265c2db7b16b1aa0641b7f15be82788ee9d4a77b5925b53ed6746f7cfaf8f7b41edc47b90011a5f917ae19dc9d1b3172b27c826bc085516c253b20e3b90fd24c2ec054a310abfb035e14dad493d33572de0d73c0983b2c8f020e4edbc33c92796050088a6326eb66849db95bfe7486f4bb9ad1b12e32da507eb524538e383bbe6192881debe924c5e3216f357994b7d9c5340de45e979716ded076048668d565fb4a1123b29507ae6aea91797acef0f9f6bc29c8961706c75dbf13cc177112f2d3dde7d25fe66505c7b0499181db83b1d8389a9a1ba75ba20d30bb50cbc65cd81696ca11d5e14cf97923b16c7a33308306d16fbb4dacf44d1473a4850290387d2295c938cb18b3a77049808cb3a333990bd4197c57f7df266f7ea06fadb5f98f5b5122fe427b946c6390b3a0c0e3d03ce4d2ad99bc46c9d6ae3150fd8dd787de655ba8e68da8b2fcf1349ec35b0df84f391d88e8859ea6349de4ccc66b5c249301dd04588dfa2133d2961a5bf62f2bb48869cf0985590611061b6fc703f256a839c4a8c2f5fbb20ef5f2d3b7027f7a2168981b78a45900220b2675d51888dda4879a333f2873d250a9ebbad32d9894cc801d115c6f4e51730f50155b06a31b434beef198a395cf9914d69420c3a858cef374e2a69bd8dfaac1907b79e3505019011ceec487e7cca9df204cf3e80ebdaf37bdd9c2099d9b895099ee665cce8682c589fdcd82a70a268ff97dfb8798bb64c51d1ddad1e8150b05146251c6e10a6513f4496c4f2c9c2ac1210072262ca808436cda97c0800ef8081d6b5806468d9786be994b01767e7d6729531dbb0c43e00aa4664906d58807b1a45f1e843a54d1e016985a91bfd54ebfc366543060485730069818751b911e4d4bcfe6ec4052813ed6709dcc34a5b8dba7d14affc78dea8a2fe412568891296c6b5fa4caca054eb43b376978d833690fb128fa347997fcb59b91e0ef51dcc39bd62964dc1bb304721c649e205f2a5bb7bb8eb6d905e101aea61ebeb30e9f83fd5634545c5e50f0cbd78310c537cbe8e412af8dab25175c40d932accd13337cc8c99dd1bab1ac9200084e2efb0bf8e1c0cd610b6af0befa0784ac8a9bbcebd28cb2227d9de1c8f016d73d5a2cb8ea7e1f8b5aee42f705119c929d04757629207a52039b5d07ed6fb568de30d62b1ba9e2c6cb32dadf3d8df46b33920550d20e65d1a3d39e63d15fd48fa284ea108aceb804585d3e2fecbf12399c9dc897fdafcfd76e8ac5fa9a8f888fa13ec359175bac3bad0cb87b656ba4cb9662a54d336658b5387ec75b6fe7e655092f46ff18ec2257ef4231a55332a67a80b1481240f1dd29b96473e1c4f28358a59733871202d313be8bce25897eb0020ee711e785a7d5e2503423cfa6bba0a0be0506e2e1c3188a68e99b91bb4d00f9033c2e674a81fbb8fb84350b58265d78a650019754690b84a78ef8fd535629168f19dff371e626e16d537218ec725473ddba03edca6ed9be5937ac87262fa406dd6f08d21d2ca0d9b5c47fdb2e9564f94f093b7bdcdb0150cdfbd0991e5690e29a0d1c0da84bf8dbb215f8d440e8feccf70cde552ef9347a99ffd31f4da10d27b599442a03b30e225b702e68a722937905540843415d30309e959e56c32151edf4e94efba0d981c47931f0fa0bd0b3bf8ecd10a3c81db0b170fee580cfbc0dd0342b4e20c457ee3c59d0e879b695f16cce9617fac4d2aca8ecca2db19fc7e7a2b7abc43e02a3a2a69af4d4347b3c39d60d4ac8bdfd8447c3b5e45b62ee224f397507ad34ff6183f018fff260969dfd0ce530480a187033cdafe486eda15812ff02586e630594b1a7d72e31d71de40f67b5bc03c52ec5f79c8897d9618cc922d4002d1abddd1b6c0f673556f86548c4d9190b8263c0d4c59cb8dfb874198e6392a63bb2c20f028c6ba83928e3d3f55f1cd6b67eb41230958492340359820a7fbd5550f8d1823cf76ea4318d3e38ac69eadb2ed9d849f3b422488374b745c139a74a824e388354659085d8683b03c7da60ffd1675ca712f0059c33d993235d1ba2338e131cfc59c6df56d9dfe9845d2afc1cb81bd9b11461a471e8244e630a717c20abd201c220364ba4f1bd12a09ad752a86967ccbe63687d66d16d23c011b914ec070a8891b9273ebbedaec16a629778fbf90b23b0028fb27307c24ef576434ea524b2ba5cd76a717df504cd75756b23fe22cc11421933fd41587c68e0bb1f8412b32f
+  </script>
+  <div class="hbe hbe-content">
+    <form id="hbeForm" class="hbe hbe-form">
+      <div class="hbe hbe-input hbe-input-surge">
+      <input class="hbe hbe-input-field hbe-input-field-surge" type="password" id="hbePass">
+      <label class="hbe hbe-input-label hbe-input-label-surge" for="hbePass">
+        <span class="hbe hbe-input-label-content hbe-input-label-content-surge" data-content="您好, 这里需要密码.">您好, 这里需要密码.</span>
+      </label>
+      <svg class="hbe hbe-graphic hbe-graphic-surge" width="300%" height="100%" viewBox="0 0 1200 60" preserveAspectRatio="none">
+        <path d="M1200,9c0,0-305.005,0-401.001,0C733,9,675.327,4.969,598,4.969C514.994,4.969,449.336,9,400.333,9C299.666,9,0,9,0,9v43c0,0,299.666,0,400.333,0c49.002,0,114.66,3.484,197.667,3.484c77.327,0,135-3.484,200.999-3.484C894.995,52,1200,52,1200,52V9z"></path>
+      </svg>
+    </div>
+      <button class="hbe hbe-button" type="submit">解密</button>
+      <div class="hbe hbe-error" role="alert" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+<script data-pjax src="/lib/hbe.a3b9f59caa.js"></script><link href="/css/hbe.style.css" rel="stylesheet" type="text/css">
+              
+
+              
+            
+            <hr/>
+			
+			<!-- 添加打赏模块 -->
+			<div class="reward-container">
+				
+					<button id="rewardBtn" class="reward-btn">
+						 
+							❤ 打赏
+							
+					</button>
+					<p class="tea">“觉得不错的话，给点打赏吧 ୧(๑•̀⌄•́๑)૭”</p>
+					<div id="rewardImgContainer" class="reward-img-container">
+						<div class="singleImgContainer">
+							<img id="wechatImg" class="reward-img" src="https://img.zywvvd.com:61213/HexoFiles/vvd_pc_upload/wechatpay.png" srcset="/img/loading.gif" lazyload alt="微信二维码">
+							<p class="wechatPay">微信支付</p>
+						</div>
+						<div class="singleImgContainer">
+							<img id="alipayImg" class="reward-img" src="https://img.zywvvd.com:61213/HexoFiles/vvd_pc_upload/alipay.png" srcset="/img/loading.gif" lazyload alt="支付宝二维码">
+							<p class="aliPay">支付宝支付</p>
+						</div>
+					</div>
+				
+			</div>
+			
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/Image-Processing/" class="category-chain-item">Image_Processing</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/Image-Processing/" class="print-no-link">#Image_Processing</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>通过函数拟合实现亚像素模板匹配</div>
+      <div>https://www.zywvvd.com/notes/study/image-processing/template-match/subpix-tm-fitting/subpix-tm-fitting/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>Yiwei Zhang</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2023年4月8日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/notes/study/image-processing/format/tiff/opencv-tiff/" title="TIFF 格式图像">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">TIFF 格式图像</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/notes/study/math/regression/leastsq-gen-inverse/leastsq-gen-inverse/" title="运用伪逆矩阵求最小二乘解">
+                        <span class="hidden-mobile">运用伪逆矩阵求最小二乘解</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+  
+  
+    <article id="comments" lazyload>
+      
+  <div id="waline"></div>
+  <script type="module">
+    Fluid.utils.loadComments('#waline', function() {
+      Fluid.utils.createCssLink('/lib/waline/waline.css')
+      import('/lib/waline/waline.js').then(({ init }) => {
+        var options = Object.assign(
+          {"serverURL":"https://waline.zywvvd.com:61213/","path":"window.location.pathname","meta":["nick","mail","link"],"requiredMeta":["nick"],"lang":"zh-CN","emoji":["/lib/emojis/weibo"],"dark":"html[data-user-color-scheme=\"dark\"]","wordLimit":0,"pageSize":10,"reaction":true,"locale":{"placeholder":"山高路远，常来玩吖 ~","reactionTitle":null}},
+          {
+            el: '#waline',
+            path: window.location.pathname
+          }
+        )
+        init(options);
+        Fluid.utils.waitElementVisible('#waline .wl-content', () => {
+          var imgSelector = '#waline .wl-content img:not(.wl-emoji)';
+          Fluid.plugins.imageCaption(imgSelector);
+          Fluid.plugins.fancyBox(imgSelector);
+        })
+      });
+    });
+  </script>
+  <noscript>Please enable JavaScript to view the comments</noscript>
+
+
+    </article>
+  
+
+
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+  
+  
+
+
+
+
+
+  <script>
+  Fluid.utils.createScript('https://cdn.staticfile.org/mermaid/12.3.0/mermaid.min.js', function() {
+    mermaid.initialize({"theme":"default"});
+
+    Fluid.utils.listenDOMLoaded(function() {
+      Fluid.events.registerRefreshCallback(function() {
+        if ('mermaid' in window) {
+          mermaid.init();
+        }
+      });
+    });
+  });
+</script>
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-xiangshangjiantou" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <div class="vvd_footer" style="font-size: 0.85rem;"> <a href="https://hexo.io" target="_blank" rel="nofollow noopener" color="#d7d8d9" data-umami-event="Footer-Hexo"><span class="umami--click--Footer-Hexo">Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener" data-umami-event="Footer-Fluid"><span class="umami--click--Footer-Fluid">Fluid</span></a> <i class="iconfont icon-love"></i> <a href="https://umami.zywvvd.com:61213/share/0zx3o21oIpZTZqwC/%E5%8F%88%E8%A7%81%E8%8B%8D%E5%B2%9A" target="_blank" rel="nofollow noopener" data-umami-event="Footer-Umami"><span class="umami--click--Footer-Umami">Umami</span></a> <div style="font-size: 0.85rem;"> <span id="timeDate">载入天数...</span> <span id="times">载入时分秒...</span> <script src="/vvd_js/duration.js"></script> </div> <div style="font-size: 0.85rem;"> <span> 总访问量 <span style="color: #d7d8d9;" id="PVstatic">0</span> 次&nbsp</span> <span> 总访客数 <span style="color: #d7d8d9;" id="UVstatic">0</span> 人&nbsp</span> <span> 当前在线 <span style="color: #d7d8d9;" id="ACTstatic">0</span> 人&nbsp</span> <script src="https://pvuv.zywvvd.com:61213/statistics" defer></script> </div> <div> <span> Copyright © 2020-2025. All Rights Reserved.</span> </div> <div style="font-size: 0.88rem;"> <a target="_blank" rel="noopener" href="https://developer.hitokoto.cn/" id="hitokoto_text"><span style="color: #d7d8d9;"  id="hitokoto"></span></a> <script src="https://hitokoto.zywvvd.com:61213/?encode=js&select=%23hitokoto" defer></script> </div> <a href="https://icp.gov.moe/?keyword=20230615" target="_blank">萌ICP备20230615号</a>
+
+
+</div> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.0/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+  <script defer>
+    if (document.getElementById('hbePass') || document.querySelector('hbe-prefix')) {
+      Fluid.utils.waitElementLoaded('hbe-prefix', function() {
+        var hbePrefix = document.querySelector('hbe-prefix');
+        hbePrefix.parentElement.classList.add('markdown-body');
+        Fluid.utils.retry(function() {
+          if (Fluid.boot && Fluid.boot.refresh) {
+            Fluid.boot.refresh();
+            return true;
+          }
+        }, 100, 10);
+      })
+    }
+  </script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.18.2/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.10/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/4.3.1/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  
+      <script>
+        if (!window.MathJax) {
+          window.MathJax = {
+            tex    : {
+              inlineMath: { '[+]': [['$', '$']] }
+            },
+            options: {
+              renderActions: {
+                insertedScript: [200, () => {
+                  document.querySelectorAll('mjx-container').forEach(node => {
+                    let target = node.parentNode;
+                    if (target.nodeName.toLowerCase() === 'li') {
+                      target.parentNode.classList.add('has-jax');
+                    }
+                  });
+                }, '', false]
+              }
+            }
+          };
+        } else {
+          MathJax.startup.document.state(0);
+          MathJax.texReset();
+          MathJax.typeset();
+          MathJax.typesetPromise();
+        }
+
+        Fluid.events.registerRefreshCallback(function() {
+          if ('MathJax' in window && MathJax.startup.document && typeof MathJax.startup.document.state === 'function') {
+            MathJax.startup.document.state(0);
+            MathJax.texReset();
+            MathJax.typeset();
+            MathJax.typesetPromise();
+          }
+        });
+      </script>
+    
+
+  <script  src="https://lib.baomitu.com/mathjax/3.2.2/es5/tex-mml-chtml.js" ></script>
+
+  <script defer src="/js/leancloud.js" ></script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+  <script defer src="/js/vvdpostpvuv.js" ></script>
+
+
+
+
+  
+<script src="/js/APlayer.min.js"></script>
+<script src="/js/Meting.min.js"></script>
+<script src="/js/reward.js"></script>
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  <script type="text/javascript">
+    /*窗口监视*/
+    var originalTitle = document.title;
+    window.onblur = function(){document.title = "明眸如初"};
+    window.onfocus = function(){document.title = originalTitle};
+  </script>
+
+
+  <div id="tooltip-rightmenu" class="tooltip-rightmenu">如需原始右键菜单请按下 <strong>Ctrl+右键</strong></div>
+
+<div id="rightmenu-wrapper" style="">
+  <ul class="list-v rightmenu" id="rightmenu-content">
+	  <li class="navigation menuNavigation-Content">
+		<a class="nav icon-only fix-cursor-default" onclick="history.back()"><i class="iconfont icon-zuojiantou1"></i></a>
+		<a class="nav icon-only fix-cursor-default" onclick="history.forward()"><i class="iconfont icon-youjiantou1"></i></a>
+		<a class="nav icon-only fix-cursor-default" onclick="window.location.reload()"><i class="iconfont icon-shuaxin"></i></a>
+		<a  aria-label="TOP" href="#" role="button"><i class="iconfont icon-xiangshang"></i></a>
+	  </li>
+
+		<hr class="menuLoad-Content" style="display: block;">
+	  <li class="menuLoad-Content" style="display: block;">
+		<a class="vlts-menu fix-cursor-default" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+		  <span>
+			  <i class="iconfont icon-sousuo1 rightmenu-icon"></i>
+			  站内搜索
+		  </span>
+		</a>
+	  </li>
+
+	  <li class="menuLoad-Content" style="display: block;">
+		<a class="vlts-menu fix-cursor-default"  href="https://www.zywvvd.com/messagebd/" data-group="link">
+		  <span>
+			  <i class="iconfont icon-yangshi_icon_tongyong_chat rightmenu-icon">  </i>
+			   留言吐槽 
+		   </span>
+		</a>
+	  </li>
+
+
+	  <li class="menuLoad-Content" style="display: block;">
+		<a class="vlts-menu fix-cursor-default" id="help" target="_blank" rel="noopener" href="https://www.foreverblog.cn/go.html" data-group="link">
+		<span>
+			  <i class="iconfont icon-a-BlackHole rightmenu-icon"></i>
+			  虫洞穿梭
+		  </span>
+		</a>
+	  </li>
+
+	<a id="scroll-top-button" aria-label="TOP" href="#" role="button" style="bottom: 20px; right: 52.6364px;">
+        <i class="iconfont icon-xiangshangjiantou" aria-hidden="true"></i>
+      </a>
+
+	<hr class="menuLoad-Content" style="display: block;">
+	
+	  <li class="menuLoad-Content" style="display: block;">
+		<a class="vlts-menu fix-cursor-default" id="destroy-airplane" target="_blank" rel="noopener"  data-group="link">
+		<span>
+			  <i class="iconfont icon-feiji rightmenu-icon"></i>
+			  破坏小飞机
+		  </span>
+		</a>
+	  </li>
+  </ul>
+</div>
+
+<script>
+	var ua = navigator.userAgent;
+	var ipad = ua.match(/(iPad).*OS\s([\d_]+)/),
+		isIphone = !ipad && ua.match(/(iPhone\sOS)\s([\d_]+)/),
+		isAndroid = ua.match(/(Android)\s+([\d.]+)/),
+		isMobile = isIphone || isAndroid;
+
+	if(!isMobile) {
+		// 为按钮添加事件处理器
+		document.getElementById('destroy-airplane').onclick = function() {
+		  console.log('飞机起飞！');
+		  // 定义要执行的JavaScript代码
+		var KICKASSVERSION='2.0';
+		var s = document.createElement('script');
+		s.type='text/javascript';
+		document.body.appendChild(s);
+		s.src='https://img.zywvvd.com:61213/HexoFiles/js/games/airplane/airplane.js';
+		void(0);
+		};
+	}
+</script>
+
+
+
+
+
+<link href="/css/custom.css"type="text/css"rel="stylesheet"/>
+<script src="/vvd_js/right_menu.js" type="text/javascript"></script>
+<link href="/css/right_menu.css"type="text/css"rel="stylesheet"/>
+<script src="/vvd_js/go.js"></script>
+
+<script>
+/* 文章页 ←/→ 键盘翻页(上一篇/下一篇) */
+(function () {
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var ae = document.activeElement;
+    if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable)) return;
+    var prev = document.querySelector('.post-prev a[href]');
+    var next = document.querySelector('.post-next a[href]');
+    var target = e.key === 'ArrowLeft' ? prev : next;
+    if (target && !document.getElementById('modalSearch')) window.location.href = target.href;
+  });
+})();
+</script>
+
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<script src="https://img.zywvvd.com:61213/HexoFiles/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"https://img.zywvvd.com:61213/HexoFiles/live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"log":false,"model":{"jsonPath":"https://img.zywvvd.com:61213/HexoFiles/live2dw/assets/z16.model.json"},"display":{"position":"left","width":200,"height":400},"mobile":{"show":false},"react":{"opacity":0.9}});</script><script>(function(){var WMO={0:"晴",1:"多云",2:"少云",3:"阴",45:"雾",48:"雾凇",51:"毛毛雨",53:"毛毛雨",55:"毛毛雨",56:"冻毛毛雨",57:"冻毛毛雨",61:"小雨",63:"中雨",65:"大雨",66:"冻雨",67:"冻雨",71:"小雪",73:"中雪",75:"大雪",77:"米雪",80:"阵雨",81:"阵雨",82:"强阵雨",85:"阵雪",86:"阵雪",95:"雷暴",96:"雷暴夹冰雹",99:"雷暴夹冰雹"};var TTL=30*60*1000,li=document.getElementById("nav-weather");if(!li)return;var el=document.getElementById("navbar-weather-text");var show=function(txt,city){el.textContent=txt;li.title=city||"天气";li.style.display="";};try{var c=JSON.parse(sessionStorage.getItem("wx")||"null");if(c&&Date.now()-c.t<TTL&&c.txt){show(c.txt,c.city);return;}}catch(e){}var timed=function(ms){var c=new AbortController();setTimeout(function(){c.abort();},ms);return c.signal;};fetch("https://get.geojs.io/v1/ip/geo.json",{signal:timed(6000)}).then(function(r){return r.json();}).then(function(geo){if(!geo.latitude)throw 0;return fetch("https://api.open-meteo.com/v1/forecast?latitude="+geo.latitude+"&longitude="+geo.longitude+"&current=weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto",{signal:timed(6000)}).then(function(r){return r.json();}).then(function(w){return {geo:geo,w:w};});}).then(function(d){var code=d.w.current&&d.w.current.weather_code;var desc=WMO[code]!==undefined?WMO[code]:"N/A";var city=d.geo.city||d.geo.region||"";var txt=city+"\uff1a"+desc+" "+Math.round(d.w.daily.temperature_2m_min[0])+"~"+Math.round(d.w.daily.temperature_2m_max[0])+"\u00b0C";try{sessionStorage.setItem("wx",JSON.stringify({t:Date.now(),txt:txt,city:city}));}catch(e){}show(txt,city);}).catch(function(){});})();</script></body>
+</html>
